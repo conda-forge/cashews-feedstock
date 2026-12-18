@@ -1,0 +1,62 @@
+schema_version: 1
+
+context:
+  version: "7.6.0"
+
+package:
+  name: cashews
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/c/cashews/cashews-${{ version }}.tar.gz
+  sha256: fc2456d9153ca424f26b040ef053d000f9092c65b1ad6e6330f66fea95d503f0
+
+build:
+  number: 1
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - pip
+    - setuptools
+  run:
+    - python >=${{ python_min }}
+
+tests:
+  - python:
+      imports:
+        - cashews
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - script:
+      interpreter: python
+      content: |
+        import asyncio
+        from cashews import Cache
+
+        async def main():
+            cache = Cache()
+            cache.setup("mem://")
+            await cache.set("test", 42)
+            assert await cache.get("test") == 42
+            await cache.close()
+
+        asyncio.run(main())
+    requirements:
+      run:
+        - python ${{ python_min }}.*
+
+about:
+  homepage: https://github.com/Krukov/cashews/
+  repository: https://github.com/Krukov/cashews/
+  summary: cache tools with async power
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - dbast
